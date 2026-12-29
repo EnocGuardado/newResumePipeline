@@ -2,7 +2,7 @@
 
 [![pipeline](https://github.com/EnocGuardado/newResumePipeline/actions/workflows/pipeline.yml/badge.svg?branch=main)](https://github.com/EnocGuardado/newResumePipeline/actions/workflows/pipeline.yml)
 
-My resume site, **[enocguardado.com](https://enocguardado.com)**, and the AWS infrastructure and CI/CD pipeline that run it. The page is plain HTML. The point of the repo is how it gets to production: Terraform for everything in AWS, GitHub Actions for every deploy, and no stored AWS keys.
+My resume site, **[enocguardado.com](https://enocguardado.com)**, and the AWS infrastructure and CI/CD pipeline that run it. The page is plain HTML. The point of the repo is how it gets to production: Terraform for the AWS infrastructure, GitHub Actions for every deploy, and no stored AWS keys.
 
 ## How it works
 
