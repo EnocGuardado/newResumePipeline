@@ -5,67 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Enoc Guardado</title>
 <meta name="description" content="Infrastructure and platform engineer. AWS, Kubernetes, Terraform, reliability.">
-<style>
-  :root {
-    --bg: #fafaf9;
-    --fg: #1c1917;
-    --muted: #6b6560;
-    --line: #e7e5e4;
-    --accent: #0f766e;
-    --chip: #f0efed;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #111312;
-      --fg: #e7e5e4;
-      --muted: #9a948e;
-      --line: #292524;
-      --accent: #5eead4;
-      --chip: #1c1f1e;
-    }
-  }
-  * { box-sizing: border-box; }
-  html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  }
-  main { max-width: 720px; margin: 0 auto; padding: 56px 20px 72px; }
-  h1 { font-size: 2rem; line-height: 1.2; margin: 0 0 4px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); margin: 0 0 28px; }
-  h2 {
-    font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.12em;
-    color: var(--muted); margin: 44px 0 14px; padding-top: 18px;
-    border-top: 1px solid var(--line);
-  }
-  p { margin: 0 0 14px; }
-  a { color: var(--accent); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  ul { margin: 0; padding-left: 1.1em; }
-  li { margin: 0 0 10px; }
-  .grid { display: grid; gap: 18px; grid-template-columns: 1fr; }
-  @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
-  .card h3 { font-size: 1rem; margin: 0 0 4px; }
-  .card p { color: var(--muted); font-size: 0.95rem; margin: 0; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
-  .chips li {
-    margin: 0; padding: 3px 10px; background: var(--chip);
-    border-radius: 999px; font-size: 0.85rem;
-  }
-  .links { display: flex; flex-wrap: wrap; gap: 18px; }
-  footer { margin-top: 56px; color: var(--muted); font-size: 0.85rem; }
-
-  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:18px;margin:36px 0 0;padding:0;list-style:none}
-  .nums li{margin:0}.nums b{display:block;font-size:1.6rem;line-height:1.2}.nums span{font-size:.85rem;opacity:.7;display:block;line-height:1.35}
-  article{margin:0 0 30px}article h3{margin:0 0 6px;font-size:1.05rem}article p{margin:0 0 6px}
-  article h3 a{color:var(--accent)}article ul{margin:0 0 8px;padding-left:18px}
-  .tags{font-size:.82rem;opacity:.65}
-  .role{margin:0 0 18px}.role b{display:block}.role em{font-style:normal;font-size:.85rem;opacity:.65;display:block}
-  dl{margin:0}dt{font-weight:600;margin-top:12px}dd{margin:0}
-  @media print{a[href$=".pdf"]{display:none}}
-</style>
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <main>
@@ -153,15 +93,6 @@
 <section><h2>Off the clock</h2><p>Photography, archery, hiking, backpacking, kayaking, fishing, road trips, pottery and reading.</p></section>
 <footer>&copy; <span id="year"></span> Enoc Guardado</footer>
 </main>
-<script>
-  // Assembled at runtime so the address isn't sitting in the page source for scrapers.
-  (function () {
-    var a = ["enocisworking", "gmail.com"].join("@");
-    var el = document.getElementById("email");
-    el.href = "mailto:" + a;
-    el.textContent = "Email";
-    document.getElementById("year").textContent = new Date().getFullYear();
-  })();
-</script>
+<script src="/main.js"></script>
 </body>
 </html>
