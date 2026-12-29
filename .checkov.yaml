@@ -1,0 +1,18 @@
+directory: [infra]
+framework: [terraform]
+compact: true
+quiet: true
+skip-check:
+  - CKV_AWS_18    # S3 access logs: public content, low value here
+  - CKV_AWS_86    # CloudFront access logs: same
+  - CKV_AWS_68    # WAF: monthly cost, static site with no backend
+  - CKV2_AWS_47   # WAF Log4j rules: same
+  - CKV_AWS_144   # Cross-region replication: Git is the source of truth
+  - CKV_AWS_145   # KMS: SSE-S3 is enough for public content and this state
+  - CKV2_AWS_62   # S3 event notifications: nothing consumes them
+  - CKV_AWS_310   # Origin failover: single static origin
+  - CKV_AWS_374   # Geo restriction: the site is meant to be public
+  - CKV_AWS_259   # HSTS preload and subdomains: hard to undo for the whole domain
+  - CKV_AWS_109   # The next three: CloudFront and ACM IDs don't exist
+  - CKV_AWS_111   # until the site stack creates them
+  - CKV_AWS_356

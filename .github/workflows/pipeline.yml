@@ -1,0 +1,243 @@
+name: pipeline
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+env:
+  AWS_REGION: us-east-1
+  TF_VERSION: 1.17.3
+
+jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    outputs:
+      terraform: ${{ steps.diff.outputs.terraform }}
+      workflows: ${{ steps.diff.outputs.workflows }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          # A manual run has nothing to compare with, so it runs everything.
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            files=$(git ls-files)
+          else
+            files=$(git diff --name-only "$BASE...HEAD")
+          fi
+          has() { grep -qE "$1" <<<"$files" && echo true || echo false; }
+          {
+            echo "terraform=$(has '\.(tf|hcl|tfvars)$|^infra/')"
+            echo "workflows=$(has '^\.github/')"
+          } >> "$GITHUB_OUTPUT"
+
+  secrets:
+    name: TruffleHog
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          docker run --rm -v "$PWD:/repo:ro" \
+            ghcr.io/trufflesecurity/trufflehog:3.101.0@sha256:690ced359cf0dbb746e191ec3e418e0624aeb7af919944128137ce5220e0bdbf \
+            git file:///repo --results=verified,unknown --fail --no-update
+
+  zizmor:
+    name: zizmor
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: 1.33.1
+          advanced-security: false
+
+  checkov:
+    name: Checkov
+    needs: changes
+    if: needs.changes.outputs.terraform == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo \
+            bridgecrew/checkov:3.4.20@sha256:1c5f618d66e66483f015ece1beded362239ab77ac9de6841a3c89c44b2dadfb3 \
+            --config-file .checkov.yaml
+
+  plan:
+    name: Terraform plan
+    needs: changes
+    # Pull requests from forks get no OIDC token, so they skip this job.
+    if: >-
+      needs.changes.outputs.terraform == 'true' &&
+      (github.event_name != 'pull_request' ||
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    outputs:
+      changed: ${{ steps.plan.outputs.changed }}
+    defaults:
+      run:
+        working-directory: infra/site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - run: terraform fmt -check -recursive ..
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/resume-plan
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - run: terraform init -input=false
+      - run: terraform validate
+      - id: plan
+        run: |
+          code=0
+          terraform plan -input=false -lock=false -detailed-exitcode -out=tfplan || code=$?
+          case $code in
+            0) echo "changed=false" >> "$GITHUB_OUTPUT" ;;
+            2) echo "changed=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$code" ;;
+          esac
+      - if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          ACCOUNT: ${{ secrets.AWS_ACCOUNT_ID }}
+        run: |
+          {
+            echo '### Terraform plan'
+            echo '```'
+            terraform show -no-color tfplan | sed "s/$ACCOUNT/ACCOUNT_ID/g" | head -c 60000
+            echo
+            echo '```'
+          } > comment.md
+          gh pr comment "$PR" --body-file comment.md --edit-last --create-if-none
+      - if: github.event_name != 'pull_request' && steps.plan.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tfplan
+          path: infra/site/tfplan
+          retention-days: 1
+
+  gate:
+    name: Gate
+    needs: [changes, secrets, zizmor, checkov, plan]
+    if: always()
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
+
+  apply:
+    name: Terraform apply
+    needs: [gate, plan]
+    if: >-
+      !failure() && !cancelled() &&
+      github.ref == 'refs/heads/main' && needs.plan.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    environment: infra
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: infra/site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/resume-apply
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tfplan
+          path: infra/site
+      - run: terraform init -input=false
+      - run: terraform apply -input=false tfplan
+
+  deploy:
+    name: Deploy site
+    needs: [gate, apply]
+    # Runs when apply was skipped, but not when anything before it failed.
+    if: ${{ !failure() && !cancelled() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    environment:
+      name: site
+      url: https://enocguardado.com
+    concurrency: deploy-site
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # Latest main, so a run that waited for approval can't publish old content.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/resume-deploy
+          aws-region: ${{ env.AWS_REGION }}
+          mask-aws-account-id: true
+      - name: Upload
+        env:
+          BUCKET: ${{ vars.SITE_BUCKET }}
+        run: |
+          aws s3 sync site/ "s3://$BUCKET" --delete \
+            --cache-control "public, max-age=300, s-maxage=86400"
+      - name: Invalidate
+        env:
+          DIST: ${{ vars.DISTRIBUTION_ID }}
+        run: |
+          id=$(aws cloudfront create-invalidation --distribution-id "$DIST" \
+            --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DIST" --id "$id"
+      - name: Smoke test
+        run: |
+          curl -fsS https://enocguardado.com/ | cmp - site/index.html
+          curl -fsSI https://enocguardado.com/ | grep -i '^content-security-policy'
+          curl -sSI https://www.enocguardado.com/ | grep -i '^location: https://enocguardado.com/'
