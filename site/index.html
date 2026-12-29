@@ -52,6 +52,15 @@
 <li>AI agents built with Microsoft Agent Framework: one runs fixed health checks and explains the results, one proposes code through draft pull requests and cannot merge.</li>
 </ul>
 <div class="tags">RKE2 · Argo CD · OpenBao · Prometheus · OpenTelemetry · GitHub Actions · Python</div></article>
+<article><h3><a href="https://github.com/EnocGuardado/newResumePipeline">This site and its pipeline</a></h3>
+<p>The page you are reading, hosted on AWS with the infrastructure in Terraform and every deploy run by GitHub Actions.</p>
+<ul>
+<li>Private S3 bucket behind CloudFront with origin access control, a strict content security policy, ACM and Route 53.</li>
+<li>No stored AWS keys: OIDC, with separate roles for plan, apply and deploy.</li>
+<li>Secret, workflow and infrastructure scanning with TruffleHog, zizmor and Checkov.</li>
+<li>Manual approval before infrastructure changes, applying the exact saved plan, then a smoke test after deploy.</li>
+</ul>
+<div class="tags">Terraform · AWS · CloudFront · GitHub Actions · OIDC · Checkov</div></article>
 <article><h3><a href="https://github.com/EnocGuardado/mathprep">mathprep</a></h3>
 <p>A personal math tutor with short lessons, generated practice problems and step-by-step review. Written in Python, containerized and deployed to the homelab.</p>
 <div class="tags">Python · SQLite · Docker</div></article>
