@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Enoc Guardado</title>
-<meta name="description" content="Infrastructure and platform engineer. AWS, Kubernetes, Terraform, reliability.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Infrastructure and platform engineer. Data center, AWS, Kubernetes, Terraform, reliability.">
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -12,7 +13,7 @@
 <header>
 <h1>Enoc Guardado</h1>
 <p class="sub">Infrastructure, platform &amp; site reliability engineer · Phoenix, AZ</p>
-<p>I build the paved road other engineers deploy on, and I keep it running. My work covers multi-account AWS, Kubernetes, GitOps and infrastructure as code, backed by deep experience with the VMware, Linux, Windows, storage and network layers underneath. I have worked in the healthcare, manufacturing and finance industries.</p>
+<p>I build the paved road other engineers deploy on, and I keep it running, from racking the hardware to shipping the pipeline. My work covers data center operations, multi-account AWS, Kubernetes, GitOps and infrastructure as code, backed by deep experience with the VMware, Linux, Windows, storage and network layers underneath. I have worked in the healthcare, manufacturing and finance industries.</p>
 <div class="links">
       <a href="https://www.linkedin.com/in/enoc-guardado-34561a207" rel="noopener">LinkedIn</a>
 <a href="https://github.com/EnocGuardado">GitHub</a>
@@ -20,6 +21,7 @@
       <a href="Enoc_Guardado_Resume.pdf">Resume (PDF)</a>
     </div>
 <ul class="nums">
+<li><b>3</b><span>data centers managed and maintained</span></li>
 <li><b>39</b><span>AWS accounts administered</span></li>
 <li><b>10</b><span>Kubernetes clusters run directly, 4 in production</span></li>
 <li><b>3–4K</b><span>VM estate I give technical direction on</span></li>
@@ -29,6 +31,12 @@
 </header>
 
 <section><h2>Selected work</h2>
+<article><h3>SFTP lead</h3><p>Led the SFTP infrastructure and its administration, including its automation rules and operational recovery workflows.</p><p><strong>Dozens of clients and hundreds of automation rules.</strong></p><div class="tags">Globalscape SFTP · automation · recovery</div></article>
+
+<article><h3>Data center operations</h3><p>Managed and maintained three data centers, and was personally responsible on the floor for the largest: racking servers, running cable, decommissioning units, cleanup and environmental monitoring.</p><p><strong>Key to data center shutdowns and power-ups.</strong></p><div class="tags">Rack and stack · Cabling · Decommissioning · Pure Storage · Brocade SAN · iDRAC/iLO</div></article>
+
+<article><h3>NetApp storage architecture</h3><p>Managed, administered and documented a multi-cluster ONTAP environment: production and disaster recovery clusters, a dedicated compliance cluster, and a separate cloud target for PCI data. SnapMirror replicates to DR, FabricPool tiers cold blocks to capacity disk, and Active Directory with NTFS controls access.</p><p><strong>18 on-prem nodes, with immutable SnapLock retention fed from the DR site.</strong></p><div class="tags">NetApp ONTAP · SnapMirror · SnapLock · FabricPool · FSx for ONTAP · SMB/NFS</div></article>
+
 <article><h3>Self-service VM provisioning platform</h3><p>Server requests went through a legacy Jenkins form. I designed, built and deployed a replacement on GitLab CI/CD, Terraform and Ansible: requests live in version control, changes are reviewed before apply, and Linux configuration is automated.</p><p><strong>Adopted by 11 engineers.</strong></p><div class="tags">GitLab CI/CD · Terraform · Ansible · vSphere</div></article>
 
 <article><h3>AWS landing zone and multi-account governance</h3><p>Architected and deployed a landing zone with Control Tower and Account Factory for Terraform to support an application refactor and phased data center migration, working with external consultants. I administer guardrails through Organizations, IAM Identity Center and SCPs.</p><p><strong>39 accounts, with Security Hub and GuardDuty configuration maintained in Terraform.</strong></p><div class="tags">Control Tower · AFT · SCPs · IAM Identity Center · Transit Gateway · Direct Connect</div></article>
@@ -49,7 +57,7 @@
 <li>Prometheus, Grafana and Alertmanager with etcd alerts and API server availability and burn-rate rules, plus logs and traces through OpenTelemetry, Loki and Tempo.</li>
 <li>CI scans for leaked secrets, unsafe workflows and vulnerabilities with TruffleHog, zizmor and Trivy, each pinned by digest.</li>
 <li>Temporary preview environments for pull requests, isolated by network policy and resource quota.</li>
-<li>AI agents built with Microsoft Agent Framework: one runs fixed health checks and explains the results, one proposes code through draft pull requests and cannot merge.</li>
+<li>A Microsoft Agent Framework agent that runs fixed health checks and explains the results.</li>
 </ul>
 <div class="tags">RKE2 · Argo CD · OpenBao · Prometheus · OpenTelemetry · GitHub Actions · Python</div></article>
 <article><h3><a href="https://github.com/EnocGuardado/newResumePipeline">This site and its pipeline</a></h3>
@@ -61,9 +69,15 @@
 <li>Manual approval before infrastructure changes, applying the exact saved plan, then a smoke test after deploy.</li>
 </ul>
 <div class="tags">Terraform · AWS · CloudFront · GitHub Actions · OIDC · Checkov</div></article>
-<article><h3><a href="https://github.com/EnocGuardado/mathprep">mathprep</a></h3>
-<p>A personal math tutor with short lessons, generated practice problems and step-by-step review. Written in Python, containerized and deployed to the homelab.</p>
-<div class="tags">Python · SQLite · Docker</div></article>
+<article><h3><a href="https://github.com/EnocGuardado/mathprep">Agentic delivery pipeline (mathprep)</a></h3>
+<p>I set up this project to practice agentic workflows and GitHub Actions CI/CD with security gates on my Kubernetes cluster.</p>
+<ul>
+<li>An agent built in Microsoft Agent Framework, which I direct through DevUI.</li>
+<li>Runs on FreeLLMAPI, so there is no model spend.</li>
+<li>It submits pull requests; I review and approve them.</li>
+<li>The app it works on is a small Python math tutor.</li>
+</ul>
+<div class="tags">Agent Framework · DevUI · FreeLLMAPI · GitHub Actions · Kubernetes · Python</div></article>
 </section>
 
 <section><h2>How I operate</h2>
@@ -72,17 +86,21 @@
 <li>Standardize observability: dashboards, synthetic monitoring and alert thresholds in Datadog and CloudWatch.</li>
 <li>Put guardrails in the pipeline: protected branches, CODEOWNERS, approvals, plan validation, manual gates and rollback.</li>
 <li>Mentor junior engineers and represent systems engineering in architecture discussions.</li>
+<li>Interviewed and helped hire engineers.</li>
+<li>Met regularly with executives as a technical lead.</li>
 <li>Led procurement and rollout of privileged access management for more than 4,000 Windows and Linux VMs.</li>
 </ul></section>
 
 <section><h2>Experience</h2>
-<div class="role"><b>Systems Engineer III</b><em>Data Analysis Incorporated · Apr 2025 – present</em>AWS governance, Kubernetes, delivery platforms, incident leadership.</div>
+<h3>Data Analysis Inc. (DAI) / O’Neil Digital Solutions · Oct 2022 – present</h3>
+<p>O’Neil Digital Solutions is a DAI company: one organization, 4+ years, four progressive roles.</p>
+<div class="role"><b>Systems Engineer III</b><em>Apr 2025 – present</em>AWS governance, Kubernetes, delivery platforms, incident leadership.</div>
 
-<div class="role"><b>Systems Engineer II</b><em>Data Analysis Incorporated · Jan 2025 – Apr 2025</em>Escalated engineering across a hybrid production environment.</div>
+<div class="role"><b>Systems Engineer II</b><em>Jan 2025 – Apr 2025</em>Escalated engineering across a hybrid production environment.</div>
 
-<div class="role"><b>Systems Engineer II</b><em>O’Neil Digital Solutions · Apr 2023 – Jan 2025</em>Backup architecture, disaster recovery, Windows automation, VMware and Linux patching.</div>
+<div class="role"><b>Systems Engineer II</b><em>Apr 2023 – Jan 2025</em>Backup architecture, disaster recovery, Windows automation, VMware and Linux patching.</div>
 
-<div class="role"><b>Systems Engineer</b><em>O’Neil Digital Solutions · Oct 2022 – Apr 2023</em>VMware, Windows/Linux, Active Directory and NetApp storage.</div>
+<div class="role"><b>Systems Engineer</b><em>Oct 2022 – Apr 2023</em>SFTP, VMware, storage, data center hardware, Active Directory.</div>
 
 <div class="role"><b>Cloud Operations Service Engineer</b><em>Dassault Systèmes · Jan 2022 – Oct 2022</em>Hosted customer environments on AWS.</div>
 
@@ -93,6 +111,7 @@
 <dt>Containers and delivery</dt><dd>Kubernetes, EKS, Argo CD, Helm, GitLab CI/CD, Jenkins, Git</dd>
 <dt>Observability and incidents</dt><dd>Datadog, CloudWatch, Prometheus, Grafana, Splunk, SolarWinds, Opsgenie</dd>
 <dt>Code</dt><dd>Python, PowerShell, Bash</dd>
+<dt>Data center</dt><dd>Rack and stack, cabling, decommissioning, environmental monitoring, shutdown and power-up, Brocade SAN, SFTP</dd>
 <dt>Infrastructure</dt><dd>VMware vSphere, Linux, Windows Server, Active Directory, NetApp, Pure Storage, Veeam, SAN/NAS</dd>
 </dl></section>
 

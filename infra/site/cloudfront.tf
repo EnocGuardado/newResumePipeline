@@ -18,6 +18,13 @@ resource "aws_cloudfront_function" "www_redirect" {
 
 resource "aws_cloudfront_response_headers_policy" "site" {
   name = "resume-security-headers"
+  custom_headers_config {
+    items {
+      header   = "X-Robots-Tag"
+      value    = "noindex, nofollow"
+      override = true
+    }
+  }
   security_headers_config {
     strict_transport_security {
       access_control_max_age_sec = 31536000
